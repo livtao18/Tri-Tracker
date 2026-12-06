@@ -57,8 +57,8 @@ h2{font-size:1.1rem;margin:14px 0 2px}
   <p class="note" id="msg">Tap a circle when you finish a rep or session. Data stays on this device.</p>
 </div>
 <script>
-var D0=new Date(2026,10,2),DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],KEY="triTracker1",NW=40;
-var REC=[3,7,9,13,17,21,26,30,34],st={},cur=0;
+var D0=new Date(2027,0,4),DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],KEY="triTracker2",NW=31;
+var REC=[2,5,8,11,14,18,21,25],st={},cur=0;
 var T=function(l,r){return [l,r||1];};
 var WU=T("Warm-up, 4-5 min easy"),CD=T("Cooldown, 2 min easy"),ST=T("Strength, 20 min"),PB=T("Pickleball, 2 hr relaxed");
 var P1=[
@@ -75,6 +75,10 @@ var P1=[
 ];
 var P2=[["6 x 100",6,8,1.5],["3 x 200",3,9,1.75],["300 straight + 3 x 100",1,10,2],["4 x 100",4,8,1.5],["400 straight + 2 x 100",1,11,2.25],["400 straight + 4 x 100",1,12,2.5],["500 straight + 3 x 100",1,13,2.75],["3 x 200",3,10,2],["400 straight + 4 x 100",1,13,3],["600 straight",1,14,3.25],["600 straight + 2 x 100",1,15,3.5],["400 easy",1,11,2.5],["800 straight or 8 x 100",1,15,3.75],["600 straight + 4 x 50 quick",1,"15-16 (hilly)",4]];
 var P3=[["700 straight","2 x 10 min",15,"3 mi",4,5],["800","2 x 12 min",16,"3.1 mi",4,8],["500","20 min",12,"2.5 mi",3,5],["800, open water if possible","3 x 10 min",17,"3.1 mi",4.5,10],["800","3 x 12 min",18,"3.1 mi",5,10],["900","2 x 20 min",18,"3.1 mi",5,10],["600","25 min",13,"2.5 mi",3.5,5],["900, open water","2 x 20 min",18,"3.1 mi, fast last mile",5,10],["900","40 min",18,"3.1 mi test effort",4.5,12],["800","35 min",17,"3.1 mi",4,10],["600","25 min",12,"2.5 mi",3,5]];
+P1=[0,2,3,5,6,9].map(function(i){return P1[i];});
+var P2I=[0,2,3,4,6,7,8,9,11,12,13],OW=P2I.map(function(i){return i+10;});
+P2=P2I.map(function(i){return P2[i];});
+P3=[0,2,3,5,6,7,8,9,10].map(function(i){return P3[i];});
 var TP=[
 [[],["Swim 500","Run 3 mi"],["Bike 12 mi","Tempo 20 min"],["Swim 500","Strength, light"],["Pickleball, relaxed"],["Brick: ride 6 mi","Run 5 min right after"],["Run 2.5 mi"]],
 [[],["Swim 400 + 300, with 4 x 50 pickups","Run 2.5 mi easy, 2 x 1 min pickups"],["Bike 10 mi easy","20 min with 4 x 1 min hard"],["Strength, light"],["Pickleball, relaxed"],[],[]],
@@ -83,20 +87,20 @@ var TP=[
 ];
 function plan(w){
   var t=[[],[],[],[],[],[],[]],n="Rest, or an optional second pickleball session.";
-  if(w<10){var x=P1[w];
+  if(w<6){var x=P1[w];
     t[1]=[WU].concat(x.dr.map(function(s){return T(s[0]+", "+(/^\d+$/.test(s[2])?s[1]+" x "+s[2]:s[2]),s[1]);}),[CD,T("Run/walk "+x.run)]);
-    t[2]=[T("Easy ride, "+(w<4?30:w<8?35:40)+" min (skip if 2 pickleball)")];
+    t[2]=[T("Easy ride, "+(w<3?30:35)+" min (skip if 2 pickleball)")];
     t[3]=[WU,T("Freestyle, "+x.mr+" x "+x.mu,x.mr),CD,ST];t[4]=[PB];t[5]=[T("Long ride, "+x.bike+" min easy")];t[6]=[T("Run/walk "+x.run)];
-  }else if(w<24){var q=P2[w-10],ride=w<14?45:w<18?50:60,run=w<14?20:w<18?25:30;
+  }else if(w<17){var q=P2[w-6],ow=OW[w-6],ride=ow<14?45:ow<18?50:60,run=ow<14?20:ow<18?25:30;
     t[1]=[T("Swim technique, 30 min drills"),T("Easy run, "+run+" min")];t[2]=[T("Easy ride, "+ride+" min (skip if 2 pickleball)")];
     t[3]=[T("Swim, "+q[0],q[1]),ST];t[4]=[PB];t[5]=[T("Long ride, "+q[2]+" mi")];t[6]=[T("Long run, "+q[3]+" mi (run/walk ok)")];
-  }else if(w===35){
+  }else if(w===26){
     t[1]=[T("Swim technique, 20 min"),T("Easy run, 2 mi")];t[2]=[T("Easy ride, 30 min")];t[3]=[ST];t[4]=[];
     t[5]=[T("Race simulation: 400 m swim"),T("8 mi bike"),T("5K run (easy-moderate, real transitions)")];n="No pickleball this week.";
-  }else if(w<36){var q=P3[w-24];
+  }else if(w<27){var q=P3[w-17];
     t[1]=[T("Swim technique, 30 min"),T("Steady run, "+q[3])];t[2]=[T("Tempo ride, "+q[1])];t[3]=[T("Swim, "+q[0]),ST];t[4]=[PB];
     t[5]=[T("Long ride, "+q[2]+" mi"),T("Brick run right after, "+q[5]+" min")];t[6]=[T("Easy run, "+q[4]+" mi")];
-  }else{t=TP[w-36].map(function(a){return a.map(function(l){return T(l);});});n=w===39?"No pickleball this week.":"Keep everything easy and short.";}
+  }else{t=TP[w-27].map(function(a){return a.map(function(l){return T(l);});});n=w===30?"No pickleball this week.":"Keep everything easy and short.";}
   return {t:t,n:n};
 }
 function dt(w,i){var d=new Date(D0.getTime());d.setDate(d.getDate()+w*7+i);return d;}
@@ -109,7 +113,7 @@ function render(){
   document.getElementById("chips").innerHTML=ch;
   document.getElementById("sum").textContent=D+" of "+T0+" done across "+NW+" weeks. Race: Tue, Aug 3, 2027";
   document.getElementById("bar").style.width=Math.round(100*D/T0)+"%";
-  var p=plan(cur),h='<h2>Week '+(cur+1)+', starts '+fmt(dt(cur,0))+'</h2>'+(REC.indexOf(cur)>-1?'<p class="note">Recovery week: play pickleball once only.</p>':'')+'<p class="note">'+(cur<10?"Phase 1: Base":cur<24?"Phase 2: Build":cur<36?"Phase 3: Race-specific":"Taper and race")+'</p>',today=fmt(new Date());
+  var p=plan(cur),h='<h2>Week '+(cur+1)+', starts '+fmt(dt(cur,0))+'</h2>'+(REC.indexOf(cur)>-1?'<p class="note">Recovery week: play pickleball once only.</p>':'')+'<p class="note">'+(cur<6?"Phase 1: Base":cur<17?"Phase 2: Build":cur<27?"Phase 3: Race-specific":"Taper and race")+'</p>',today=fmt(new Date());
   p.t.forEach(function(d,i){
     var isT=fmt(dt(cur,i))===today&&dt(cur,i).getFullYear()===new Date().getFullYear();
     h+='<div class="card'+(isT?" today":"")+'"><h3>'+DN[i]+', '+fmt(dt(cur,i))+(isT?" (today)":"")+'</h3>';
